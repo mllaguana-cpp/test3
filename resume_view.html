@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} | 123EmployMe{% endblock %}
+{% block content %}
+{% set d = r.data %}
+<div class="wrap single"><main>
+  <div class="pagehead noprint">
+    <div><h1>{{ r.name }}</h1></div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('resumes') }}">All resumes</a>
+      <a class="btn" href="{{ url_for('resume_edit', rid=r.id) }}">Edit</a>
+      <button class="primary" onclick="window.print()">Print or save as PDF</button>
+    </div>
+  </div>
+  <div class="pills noprint">
+    {% for key, t in templates.items() %}
+      <form method="post" action="{{ url_for('resume_template', rid=r.id) }}" style="display:inline">
+        <input type="hidden" name="template" value="{{ key }}">
+        <button class="pills-btn" style="border-radius:999px;{{ 'background:var(--navy);color:#fff;border-color:var(--navy)' if key == r.template }}">{{ t.name }}</button>
+      </form>
+    {% endfor %}
+  </div>
+  <p class="muted noprint" style="margin-top:0">In the print window, choose "Save as PDF" and turn off headers and footers for a clean page.</p>
+
+  <div class="sheetwrap">
+    {% include 'resume_' ~ r.template ~ '.html' %}
+  </div>
+</main></div>
+{% endblock %}

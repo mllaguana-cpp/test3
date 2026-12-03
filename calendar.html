@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Calendar | 123EmployMe{% endblock %}
+{% block content %}
+<div class="wrap">
+<main>
+  <div class="pagehead">
+    <h1>{{ first.strftime('%B %Y') }}</h1>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('index', month=prev_m) }}" aria-label="Previous month">Prev</a>
+      <a class="btn" href="{{ url_for('index') }}">Today</a>
+      <a class="btn" href="{{ url_for('index', month=next_m) }}" aria-label="Next month">Next</a>
+    </div>
+  </div>
+  <div class="grid">
+    {% for d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dow">{{ d }}</div>{% endfor %}
+    {% for week in weeks %}{% for d in week %}
+      {% set iso = d.isoformat() %}
+      <a class="day {{ 'out' if d.month != first.month }} {{ 'today' if d == today }} {{ 'sel' if iso == selected }}"
+         href="{{ url_for('index', month=first.strftime('%Y-%m'), date=iso) }}">
+        <span class="num">{{ d.day }}</span>
+        {% for e in by_day.get(iso, [])[:3] %}
+          <span class="chip {{ e.kind }} {{ 'done' if e.done }}">{{ e.time + ' ' if e.time }}{{ e.title }}</span>
+        {% endfor %}
+        {% if by_day.get(iso, [])|length > 3 %}<span class="empty">+{{ by_day[iso]|length - 3 }} more</span>{% endif %}
+      </a>
+    {% endfor %}{% endfor %}
+  </div>
+  <div class="legend">
+    {% for k, label in kinds.items() %}<span class="{{ k }}"><i></i>{{ label }}</span>{% endfor %}
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>{{ selected }}</h2>
+    {% set day_events = by_day.get(selected, []) %}
+    {% if day_events %}<ul>{% for e in day_events %}{% include 'event.html' %}{% endfor %}</ul>
+    {% else %}<p class="empty">Nothing on this day. Use the form to add an event.</p>{% endif %}
+  </section>
+</main>
+
+<aside>
+  <form class="card stack" method="post" action="{{ url_for('add') }}">
+    <h2>Add to calendar</h2>
+    <input name="title" placeholder="What is it?" required aria-label="Title">
+    <div class="row">
+      <input type="date" name="date" value="{{ selected }}" required aria-label="Date">
+      <input type="time" name="time" aria-label="Time">
+    </div>
+    <select name="kind" aria-label="Kind">
+      {% for k, label in kinds.items() %}<option value="{{ k }}" {{ 'selected' if k == 'reminder' }}>{{ label }}</option>{% endfor %}
+    </select>
+    <textarea name="notes" rows="2" placeholder="Notes (optional)"></textarea>
+    <button class="primary">Add event</button>
+  </form>
+
+  {% if overdue %}
+  <section class="card late"><h2>Overdue</h2><ul>{% for e in overdue %}{% include 'event.html' %}{% endfor %}</ul></section>
+  {% endif %}
+
+  <section class="card"><h2>Next 14 days</h2>
+    {% if upcoming %}<ul>{% for e in upcoming %}{% include 'event.html' %}{% endfor %}</ul>
+    {% else %}<p class="empty">All clear. Nothing coming up.</p>{% endif %}
+  </section>
+</aside>
+</div>
+<script>
+// Browser reminders: asks permission once, then checks every minute while this tab is open.
+const notified = new Set(JSON.parse(sessionStorage.getItem('notified') || '[]'));
+async function checkDue() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const items = await (await fetch('/api/due')).json();
+  for (const e of items) {
+    if (notified.has(e.id)) continue;
+    new Notification(e.title, { body: `${e.date}${e.time ? ' ' + e.time : ''}` });
+    notified.add(e.id);
+  }
+  sessionStorage.setItem('notified', JSON.stringify([...notified]));
+}
+if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+checkDue(); setInterval(checkDue, 60000);
+</script>
+{% endblock %}

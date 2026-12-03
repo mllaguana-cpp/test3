@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Resumes | 123EmployMe{% endblock %}
+{% block content %}
+<div class="wrap single"><main>
+  <div class="pagehead"><h1>Resumes</h1></div>
+
+  <h2>Start from a template</h2>
+  <div class="tgrid">
+    {% for key, t in templates.items() %}
+    <div class="tcard">
+      <div class="thumb {{ key }}">
+        {% if key == 'classic' %}
+          <b class="h"></b>
+          <b style="left:12%;right:12%;top:40px"></b><b style="left:12%;right:40%;top:54px"></b>
+          <b style="left:12%;right:12%;top:80px"></b><b style="left:12%;right:20%;top:92px"></b><b style="left:12%;right:30%;top:104px"></b>
+          <b style="left:12%;right:12%;top:130px"></b><b style="left:12%;right:35%;top:142px"></b>
+        {% elif key == 'modern' %}
+          <span class="band"></span>
+          <b style="left:12%;right:12%;top:62px"></b><b style="left:12%;right:30%;top:74px"></b>
+          <b style="left:12%;right:12%;top:100px"></b><b style="left:12%;right:20%;top:112px"></b>
+          <b style="left:12%;right:12%;top:138px"></b><b style="left:12%;right:40%;top:150px"></b>
+        {% else %}
+          <span class="side"></span>
+          <b style="left:42%;right:10%;top:20px"></b><b style="left:42%;right:30%;top:32px"></b>
+          <b style="left:42%;right:10%;top:62px"></b><b style="left:42%;right:18%;top:74px"></b><b style="left:42%;right:26%;top:86px"></b>
+          <b style="left:42%;right:10%;top:116px"></b><b style="left:42%;right:34%;top:128px"></b>
+        {% endif %}
+      </div>
+      <div><b>{{ t.name }}</b><p class="muted" style="margin:2px 0 0">{{ t.desc }}</p></div>
+      <form method="post" action="{{ url_for('resume_new') }}">
+        <input type="hidden" name="template" value="{{ key }}">
+        <button class="primary" style="width:100%">Use {{ t.name }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <section class="card">
+    <h2>Your resumes</h2>
+    {% if resumes %}
+    <ul class="rlist">
+      {% for r in resumes %}
+      <li>
+        <div class="t"><b>{{ r.name }}</b><br><small>Updated {{ r.updated.replace('T', ' ') }}</small></div>
+        <span class="badge">{{ templates[r.template].name }}</span>
+        <a class="btn" href="{{ url_for('resume_view', rid=r.id) }}">Open</a>
+        <a class="btn" href="{{ url_for('resume_edit', rid=r.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('resume_delete', rid=r.id) }}" onsubmit="return confirm('Delete this resume?')">
+          <button class="link">Delete</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No resumes yet. Pick a template above to create your first one.</p>{% endif %}
+  </section>
+</main></div>
+{% endblock %}

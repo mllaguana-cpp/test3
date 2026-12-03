@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Interview prep | 123EmployMe{% endblock %}
+{% block content %}
+<div class="wrap">
+<main>
+  <div class="pagehead">
+    <h1>Interview prep</h1>
+    <button type="button" id="random">Random question</button>
+  </div>
+  <div class="pills">
+    {% for c in ['All'] + categories %}<a href="{{ url_for('prep', cat=c) }}" class="{{ 'on' if c == cat }}">{{ c }}</a>{% endfor %}
+  </div>
+
+  {% for q in questions %}
+    {% set n = notes.get(q.id) %}
+    <details class="q" id="q{{ q.id }}">
+      <summary>{{ q.q }}<small>{{ 'Practiced' if n and n.practiced else q.cat }}</small></summary>
+      <div class="body">
+        <div class="tip">{{ q.tip }}</div>
+        <form class="stack" method="post" action="{{ url_for('prep_save', qid=q.id) }}">
+          <input type="hidden" name="cat" value="{{ cat }}">
+          {% if q.cat == 'Ask them' %}
+            <textarea name="answer" rows="2" placeholder="Write your own version of this question" aria-label="Your version">{{ n.answer if n }}</textarea>
+            <label class="check"><input type="checkbox" name="practiced" {{ 'checked' if n and n.practiced }}> Added to my list</label>
+            <button class="primary">Save</button>
+          {% else %}
+            <textarea name="answer" rows="4" placeholder="Draft your answer here" aria-label="Your answer">{{ n.answer if n }}</textarea>
+            <label class="check"><input type="checkbox" name="practiced" {{ 'checked' if n and n.practiced }}> I've practiced this out loud</label>
+            <button class="primary">Save answer</button>
+          {% endif %}
+        </form>
+      </div>
+    </details>
+  {% endfor %}
+</main>
+
+<aside>
+  <section class="card">
+    {% if nxt %}
+      <h2>Next interview</h2>
+      <p class="countdown">{{ 'Today' if days_left == 0 else ('Tomorrow' if days_left == 1 else days_left ~ ' days') }}</p>
+      <small>{{ nxt.title }} | {{ nxt.date }}{{ ' at ' + nxt.time if nxt.time }}</small>
+    {% else %}
+      <h2>No interview scheduled</h2>
+      <p class="empty">Add an event with the kind set to Interview and a countdown will show here.</p>
+      <p style="margin:8px 0 0"><a href="{{ url_for('index') }}">Open calendar</a></p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Practice progress</h2>
+    <p style="margin:0">{{ practiced }} of {{ total }} questions practiced</p>
+    <div class="bar"><i style="width: {{ (practiced / total * 100)|round }}%"></i></div>
+  </section>
+  <section class="card tips">
+    <h2>Tips</h2>
+    {% for phase, items in tips.items() %}
+      <h3>{{ phase }} the interview</h3>
+      <ul>{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% endfor %}
+  </section>
+</aside>
+</div>
+<script>
+const items = [...document.querySelectorAll('details.q')];
+if (location.hash) document.querySelector(location.hash)?.setAttribute('open', '');
+document.getElementById('random').onclick = () => {
+  if (!items.length) return;
+  items.forEach(d => d.removeAttribute('open'));
+  const d = items[Math.floor(Math.random() * items.length)];
+  d.setAttribute('open', '');
+  d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+</script>
+{% endblock %}

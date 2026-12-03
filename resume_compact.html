@@ -1,0 +1,23 @@
+{% import '_resume_parts.html' as p %}
+{% set d = r.data %}
+<article class="sheet compact">
+  <aside>
+    <h2 style="margin-top:0">Contact</h2>
+    <ul>
+      {% for v in [d.email, d.phone, d.location, d.link] if v %}<li class="sub" style="word-break:break-word">{{ v }}</li>{% endfor %}
+    </ul>
+    {% if d.skills %}<h2>Skills</h2><ul>{% for s in d.skills %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    {% if d.education %}
+    <h2>Education</h2>
+    {% for e in d.education %}
+      <div style="margin-bottom:8px"><b>{{ e.school }}</b><div class="sub">{{ e.degree }}</div><div class="sub">{{ e.dates }}</div></div>
+    {% endfor %}
+    {% endif %}
+  </aside>
+  <main>
+    <h1>{{ d.name }}</h1>
+    {% if d.title %}<div style="font-weight:500;margin-top:2px">{{ d.title }}</div>{% endif %}
+    {% if d.summary %}<h2>Summary</h2><p>{{ d.summary }}</p>{% endif %}
+    {% if d.experience %}<h2>Experience</h2>{{ p.experience(d) }}{% endif %}
+  </main>
+</article>

@@ -1,0 +1,9 @@
+<li class="ev {{ e.kind }} {{ 'done' if e.done }}">
+  <div class="t"><b>{{ e.title }}</b>
+    <small>{{ e.date }}{{ ' at ' + e.time if e.time }} | {{ kinds[e.kind] }}</small>
+    {% if e.kind == 'interview' %}<small><a href="{{ url_for('prep') }}">Prep for this interview</a></small>{% endif %}
+    {% if e.notes %}<small>{{ e.notes }}</small>{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('toggle_done', event_id=e.id) }}"><button>{{ 'Undo' if e.done else 'Done' }}</button></form>
+  <form method="post" action="{{ url_for('delete', event_id=e.id) }}"><button aria-label="Delete {{ e.title }}">Delete</button></form>
+</li>

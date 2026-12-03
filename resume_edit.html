@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Edit resume | 123EmployMe{% endblock %}
+{% macro job_row(j) %}
+<div class="repeat">
+  <div class="row">
+    <input name="exp_role" placeholder="Job title" value="{{ j.role }}" aria-label="Job title">
+    <input name="exp_company" placeholder="Company" value="{{ j.company }}" aria-label="Company">
+  </div>
+  <input name="exp_dates" placeholder="Dates, for example Jun 2023 - Present" value="{{ j.dates }}" aria-label="Dates">
+  <textarea name="exp_bullets" rows="4" placeholder="One achievement per line" aria-label="Achievements">{{ (j.bullets or [])|join('\n') }}</textarea>
+  <div><button type="button" class="link" data-remove>Remove this job</button></div>
+</div>
+{% endmacro %}
+{% macro edu_row(e) %}
+<div class="repeat">
+  <input name="edu_school" placeholder="School" value="{{ e.school }}" aria-label="School">
+  <div class="row">
+    <input name="edu_degree" placeholder="Degree or program" value="{{ e.degree }}" aria-label="Degree">
+    <input name="edu_dates" placeholder="Dates" value="{{ e.dates }}" aria-label="Dates">
+  </div>
+  <div><button type="button" class="link" data-remove>Remove this school</button></div>
+</div>
+{% endmacro %}
+{% block content %}
+{% set d = r.data %}
+<div class="wrap single"><main>
+  <div class="pagehead">
+    <h1>Edit resume</h1>
+    <a class="btn" href="{{ url_for('resume_view', rid=r.id) }}">Cancel</a>
+  </div>
+  <form class="stack" method="post">
+    <section class="card stack">
+      <h2>Resume name</h2>
+      <input name="resume_name" value="{{ r.name }}" required aria-label="Resume name">
+    </section>
+
+    <section class="card stack">
+      <h2>Contact</h2>
+      <div class="formgrid">
+        <label class="f">Full name<input name="name" value="{{ d.name }}"></label>
+        <label class="f">Job title<input name="title" value="{{ d.title }}"></label>
+        <label class="f">Email<input name="email" type="email" value="{{ d.email }}"></label>
+        <label class="f">Phone<input name="phone" value="{{ d.phone }}"></label>
+        <label class="f">Location<input name="location" value="{{ d.location }}"></label>
+        <label class="f">Website or LinkedIn<input name="link" value="{{ d.link }}"></label>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <h2>Summary</h2>
+      <textarea name="summary" rows="3" aria-label="Summary">{{ d.summary }}</textarea>
+    </section>
+
+    <section class="card">
+      <h2>Experience</h2>
+      <div id="jobs">{% for j in d.experience %}{{ job_row(j) }}{% endfor %}</div>
+      <button type="button" data-add="jobs">Add a job</button>
+    </section>
+
+    <section class="card">
+      <h2>Education</h2>
+      <div id="edus">{% for e in d.education %}{{ edu_row(e) }}{% endfor %}</div>
+      <button type="button" data-add="edus">Add a school</button>
+    </section>
+
+    <section class="card stack">
+      <h2>Skills</h2>
+      <input name="skills" value="{{ d.skills|join(', ') }}" placeholder="Separate skills with commas" aria-label="Skills">
+    </section>
+
+    <div class="actions"><button class="primary">Save and preview</button></div>
+  </form>
+</main></div>
+
+<template id="jobs-tpl">{{ job_row({}) }}</template>
+<template id="edus-tpl">{{ edu_row({}) }}</template>
+<script>
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const id = add.dataset.add;
+    document.getElementById(id).appendChild(document.getElementById(id + '-tpl').content.cloneNode(true));
+  }
+  const rm = e.target.closest('[data-remove]');
+  if (rm) rm.closest('.repeat').remove();
+});
+</script>
+{% endblock %}

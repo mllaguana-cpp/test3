@@ -1,0 +1,19 @@
+{% macro contact(d) -%}
+{{ [d.email, d.phone, d.location, d.link]|select|join('  |  ') }}
+{%- endmacro %}
+{% macro experience(d) %}
+{% for j in d.experience %}
+<div class="job">
+  <div class="jh"><div>{{ j.role }}{{ ', ' + j.company if j.company }}</div><span>{{ j.dates }}</span></div>
+  {% if j.bullets %}<ul class="b">{% for b in j.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endfor %}
+{% endmacro %}
+{% macro education(d) %}
+{% for e in d.education %}
+<div class="job">
+  <div class="jh"><div>{{ e.school }}</div><span>{{ e.dates }}</span></div>
+  {% if e.degree %}<div class="sub">{{ e.degree }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endmacro %}

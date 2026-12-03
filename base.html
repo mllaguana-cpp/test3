@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/icon-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<meta name="theme-color" content="#0a1f44">
+<title>{% block title %}123EmployMe{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='icons/icon-48.png') }}" alt="" width="30" height="30">123EmployMe</a>
+  <nav>
+    <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint in ('index',) }}">Calendar</a>
+    <a href="{{ url_for('prep') }}" class="{{ 'on' if request.endpoint == 'prep' }}">Interview prep</a>
+    <a href="{{ url_for('resumes') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('resume') }}">Resumes</a>
+  </nav>
+</div></div>
+{% block content %}{% endblock %}
+</body>
+</html>

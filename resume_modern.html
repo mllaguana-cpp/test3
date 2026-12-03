@@ -1,0 +1,15 @@
+{% import '_resume_parts.html' as p %}
+{% set d = r.data %}
+<article class="sheet modern">
+  <div class="head">
+    <h1>{{ d.name }}</h1>
+    {% if d.title %}<div style="font-size:12pt;margin-top:2px">{{ d.title }}</div>{% endif %}
+    <div class="sub" style="margin-top:8px">{{ p.contact(d) }}</div>
+  </div>
+  <div class="body">
+    {% if d.summary %}<h2>Summary</h2><p>{{ d.summary }}</p>{% endif %}
+    {% if d.experience %}<h2>Experience</h2>{{ p.experience(d) }}{% endif %}
+    {% if d.education %}<h2>Education</h2>{{ p.education(d) }}{% endif %}
+    {% if d.skills %}<h2>Skills</h2><p>{{ d.skills|join(', ') }}</p>{% endif %}
+  </div>
+</article>
